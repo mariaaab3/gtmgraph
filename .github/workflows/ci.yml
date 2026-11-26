@@ -1,0 +1,32 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm run build
+
+  snyk:
+    # SAST (Snyk Code) + SCA (Snyk Open Source). Add SNYK_TOKEN as a repo secret.
+    runs-on: ubuntu-latest
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: snyk/actions/setup@master
+        if: env.SNYK_TOKEN != ''
+      - name: Snyk Open Source (dependencies)
+        if: env.SNYK_TOKEN != ''
+        run: snyk test --severity-threshold=high
+      - name: Snyk Code (SAST) on outbound dispatch + enrichment services
+        if: env.SNYK_TOKEN != ''
+        run: snyk code test --severity-threshold=medium

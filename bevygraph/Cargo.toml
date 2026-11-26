@@ -1,0 +1,24 @@
+[package]
+name = "gtm_graph"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+bevy = { version = "=0.16.1", default-features = false, features = ["bevy_render", "bevy_core_pipeline", "bevy_pbr", "bevy_winit", "bevy_window", "bevy_text", "bevy_ui", "bevy_gizmos", "bevy_asset", "default_font", "webgl2", "tonemapping_luts", "multi_threaded", "bevy_log", "png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "=0.2.100"
+once_cell = "1"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 4
+strip = true
+debug = false
+
+[profile.dev.package."*"]
+opt-level = 2
